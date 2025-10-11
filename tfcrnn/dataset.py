@@ -75,10 +75,11 @@ class FMADataset(Dataset):
 
   def __init__(
     self,
-    split: Literal['train', 'valid', 'test'],
+    split: Literal['training', 'validation', 'test'],
+    paths: list[str],
+    labels: list[str],
     config: Config,
-  ):    
-        paths, labels = load_audio_paths(config.dataset_dir, split)
+  ):
         self.split = split
         self.config = config
         self.paths: list[str] = paths

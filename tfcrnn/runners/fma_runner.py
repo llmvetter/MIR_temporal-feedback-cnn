@@ -32,9 +32,9 @@ class FMARunner(BaseRunner):
     valid_paths, valid_labels = load_audio_paths_fma(small_tracks, config.dataset_dir, NAME2IDX, 'validation')
     test_paths, test_labels = load_audio_paths_fma(small_tracks, config.dataset_dir, NAME2IDX, 'test')
     
-    self.dataset_train = FMADataset(train_paths, train_labels, 'training', config)
-    self.dataset_valid = FMADataset(valid_paths, valid_labels, 'validation', config)
-    self.dataset_test = FMADataset(test_paths, test_labels, 'test', config)
+    self.dataset_train = FMADataset('training', train_paths, train_labels, config)
+    self.dataset_valid = FMADataset('validation', valid_paths, valid_labels, config)
+    self.dataset_test = FMADataset('test', test_paths, test_lables, config)
 
     num_workers = min(32, os.cpu_count())
 
