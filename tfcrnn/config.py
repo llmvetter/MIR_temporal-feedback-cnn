@@ -15,7 +15,7 @@ class Config:
   
   # Data configurations.
   input_seconds: float = 1.0
-  sample_rate: int = 16000
+  sample_rate: int = 44100
   num_classes: int = 35
   crop_milliseconds: int = 10
   
