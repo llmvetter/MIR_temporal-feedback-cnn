@@ -10,10 +10,8 @@ from collections import OrderedDict
 from tqdm import tqdm
 from torch.utils.data import DataLoader
 from tfcrnn.config import Config
-from tfcrnn.dataset import FMADataset
-
-from .base_runner import BaseRunner
-from .data import load_audio_paths_fma
+from tfcrnn.dataset import FMADataset, load_audio_paths_fma
+from tfcrnn.base_runner import BaseRunner
 
 class FMARunner(BaseRunner):
   def __init__(
