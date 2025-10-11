@@ -34,7 +34,7 @@ class FMARunner(BaseRunner):
     
     self.dataset_train = FMADataset('training', train_paths, train_labels, config)
     self.dataset_valid = FMADataset('validation', valid_paths, valid_labels, config)
-    self.dataset_test = FMADataset('test', test_paths, test_lables, config)
+    self.dataset_test = FMADataset('test', test_paths, test_labels, config)
 
     num_workers = min(32, os.cpu_count())
 
