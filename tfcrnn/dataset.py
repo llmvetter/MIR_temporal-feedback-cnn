@@ -33,11 +33,13 @@ class SpeechCommandsDataset(Dataset):
     label_name = path.split('/')[-2]
     label = NAME2IDX.get(label_name, '_silence_')
     
+    # change the dataset loader to load the mp3
     with ReadableAudioFile(path) as af:
       assert af.samplerate == self.config.sample_rate, (
         f'The configured sampling rate is {self.config.sample_rate}, '
         f'but got {af.samplerate} from: {path}'
       )
+      # check the preprocessing steps here, why divide by 0.086
       x = af.read(self.config.input_size)
       x = x.squeeze()
       x = torch.from_numpy(x)
@@ -67,6 +69,62 @@ class SpeechCommandsDataset(Dataset):
   
   def __len__(self):
     return len(self.paths)
+
+
+class FMADataset(Dataset):
+
+  def __init__(
+    self,
+    split: Literal['train', 'valid', 'test'],
+    config: Config,
+  ):    
+        paths, labels = load_audio_paths(config.dataset_dir, split)
+        self.split = split
+        self.config = config
+        self.paths: list[str] = paths
+        self.labels: list[str] = labels
+        self.sample_rate = getattr(config, 'sample_rate', 16000)
+        self.input_size = getattr(config, 'input_size', 80000)
+
+  def __getitem__(self, i: int) -> Tuple[torch.Tensor, int]:
+      path = self.paths[i]
+      label = self.labels[i]
+
+      with ReadableAudioFile(path) as af:
+        assert af.samplerate == self.config.sample_rate, (
+          f'The configured sampling rate is {self.config.sample_rate}, '
+          f'but got {af.samplerate} from: {path}'
+        )
+        # check the preprocessing steps here, why divide by 0.086
+        x = af.read(self.config.input_size)
+        x = x.squeeze()
+        x = torch.from_numpy(x)
+        x = x / 0.0860
+
+      if len(x) < self.config.input_size:
+        # Pad with zeros if audio is shorter than 16000 (1 sec).
+        pad_size = self.config.input_size - len(x)
+        x = F.pad(x, (pad_size // 2, pad_size // 2 + pad_size % 2), mode='constant', value=0)
+
+      # Apply random cropping for the training set.
+      if self.split == 'train' and self.config.crop_size > 0:
+        crop_size = self.config.crop_size
+        i = torch.randint(0, crop_size, (1,))
+        x = x[i:i + x.shape[-1] - crop_size]
+        x = F.pad(x, (crop_size // 2, crop_size // 2), mode='constant', value=0)
+      
+      # Add a dimension for channels.
+      x = x.unsqueeze(0)
+      
+      assert x.shape == (1, self.config.input_size), (
+        f'The processed waveform should have a shape of {(1, self.config.input_size)}, '
+        f'but got {x.shape}'
+      )
+      
+      return x, label
+
+  def __len__(self):
+      return len(self.paths)
 
 
 def load_audio_paths(
@@ -99,6 +157,35 @@ def load_audio_paths(
   
   return train_paths
 
+
+
+def load_audio_paths_fma(
+    tracks_df: pd.DataFrame,
+    audio_root_dir: Path,
+    name_to_index_map: dict,
+    split: Literal['training', 'validation', 'test'],
+) -> Tuple[List[str], List[int]]:
+
+    split_tracks = tracks_df.loc[(tracks_df['set', 'split'] == split)]
+    genre_names = split_tracks['track', 'genre_top'].fillna('Unknown')
+    labels = genre_names.apply(lambda name: name_to_index_map[name]).tolist()
+
+    paths = []
+
+    for track_id in split_tracks.index:
+        # FMA naming convention:
+        # The file is named: [Track ID].mp3 (e.g., 000002.mp3)
+        # The parent folder is named: [First 3 digits of Track ID] (e.g., 000)
+
+        track_id_str = str(track_id).zfill(6) # e.g., 2 -> "000002"
+        folder_id_str = track_id_str[:3]      # e.g., "000002" -> "000"
+
+        # Construct the full path: fma_small/000/000002.mp3
+        file_path = audio_root_dir + folder_id_str + f'/{track_id_str}.mp3'
+
+        paths.append(str(file_path))
+
+    return paths, labels
 
 if __name__ == '__main__':
   from tqdm import tqdm
