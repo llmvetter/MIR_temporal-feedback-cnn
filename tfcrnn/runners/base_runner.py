@@ -37,7 +37,7 @@ class BaseRunner(abc.ABC):
     self.optimizer = optim.SGD(self.model.parameters(), lr=self.lr, nesterov=False if config.momentum == 0. else True,
                                momentum=config.momentum, weight_decay=config.weight_decay)
     self.scheduler = ReduceLROnPlateau(self.optimizer, factor=config.lr_decay, patience=config.patience,
-                                       threshold=1e-5, verbose=True)
+                                       threshold=1e-5)
     self.loss_func = F.cross_entropy
     self.best_loss = np.inf
     self.total_trained_samples = 0

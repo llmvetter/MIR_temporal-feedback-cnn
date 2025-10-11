@@ -2,6 +2,7 @@
 
 > Code for Taejun Kim and Juhan Nam, "Temporal Feedback Convolutional Recurrent Neural Networks
 > for Speech Command Recognition," APSIPA ASC, 2022 [[pdf]](https://arxiv.org/abs/1911.01803)
+> adapted for genre classification of the FMA Dataset
 
 This repository is tested under Python 3.10.
 
