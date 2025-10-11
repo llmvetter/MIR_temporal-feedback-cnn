@@ -10,8 +10,8 @@ from tfcrnn.utils import mkpath
 @dataclass
 class Config:
   # Path configurations.
-  dataset_dir: str = './content/fma_dataset/fma_small/'
-  metadata_dir: str = './content/fma_dataset/fma_metadata/'
+  dataset_dir: str = '/content/fma_dataset/fma_small/'
+  metadata_dir: str = '/content/fma_dataset/fma_metadata/'
   
   # Data configurations.
   input_seconds: float = 1.0
