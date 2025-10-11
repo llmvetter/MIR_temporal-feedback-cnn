@@ -1,2 +1,2 @@
 from .base_runner import BaseRunner
-from .speech_commands_runner import SpeechCommandsRunner
+from .fma_runner import FMARunner

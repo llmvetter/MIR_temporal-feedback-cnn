@@ -1,5 +1,5 @@
 import wandb
-from tfcrnn.runners import SpeechCommandsRunner
+from tfcrnn.runners import FMARunner
 from tfcrnn.config import Config
 
 
@@ -9,7 +9,7 @@ def main():
   config.parse_cli()
   config.print()
   
-  runner = SpeechCommandsRunner(config)
+  runner = FMARunner(config)
   
   print(runner.model)
   print(f'\n=> Num params: {sum([p.numel() for p in runner.model.parameters()]):,}')
