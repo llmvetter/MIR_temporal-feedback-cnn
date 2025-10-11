@@ -91,7 +91,7 @@ class FMADataset(Dataset):
       path = self.paths[i]
       label = self.labels[i]
 
-      with ReadableAudioFile(path) as af.resampled_to(self.config.sample_rate):
+      with ReadableAudioFile(path).resampled_to(self.config.sample_rate) as af:
         assert af.samplerate == self.config.sample_rate, (
           f'The configured sampling rate is {self.config.sample_rate}, '
           f'but got {af.samplerate} from: {path}'
