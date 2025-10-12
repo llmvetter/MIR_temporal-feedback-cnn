@@ -98,6 +98,8 @@ class FMADataset(Dataset):
         )
         # check the preprocessing steps here, why divide by 0.086
         x = af.read(self.config.input_size)
+        # select one channel only
+        x = x[0, :]
         x = x.squeeze()
         x = torch.from_numpy(x)
         x = x / 0.0860
@@ -107,13 +109,6 @@ class FMADataset(Dataset):
         pad_size = self.config.input_size - len(x)
         x = F.pad(x, (pad_size // 2, pad_size // 2 + pad_size % 2), mode='constant', value=0)
 
-      # Apply random cropping for the training set.
-      if self.split == 'train' and self.config.crop_size > 0:
-        crop_size = self.config.crop_size
-        i = torch.randint(0, crop_size, (1,))
-        x = x[i:i + x.shape[-1] - crop_size]
-        x = F.pad(x, (crop_size // 2, crop_size // 2), mode='constant', value=0)
-      
       # Add a dimension for channels.
       x = x.unsqueeze(0)
       
