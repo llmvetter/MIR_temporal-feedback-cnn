@@ -21,7 +21,7 @@ class Config:
   
   # Model configurations.
   hidden_size: int = 256
-  window: int = 3200  # 200ms, timestep_size=100ms
+  window: int = 12000  # 200ms, timestep_size=100ms
   skeleton: Literal['tfcrnn', 'cnn', 'crnn'] = 'tfcrnn'
   block: Literal['basic', 'se', 'resse'] = 'basic'
   init_features: int = 128
@@ -29,13 +29,13 @@ class Config:
   
   # Training configurations.
   batch_size: int = 8
-  initial_lr: float = 0.025
+  initial_lr: float = 0.001
   momentum: float = 0.9
   lr_decay: float = 0.2
-  loss: Literal['many2many', 'many2one'] = 'many2many'
+  loss: Literal['many2many', 'many2one'] = 'many2one'
   num_max_epochs: int = 200  # TODO num_max_epochs
   num_decay: int = 3
-  dropout: float = 0.5
+  dropout: float = 0.1
   dropout_resse: float = 0.2
   weight_decay: float = 0.0
   patience: int = 2
