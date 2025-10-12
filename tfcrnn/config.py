@@ -28,8 +28,8 @@ class Config:
   se_amp: float = 2 ** -3
   
   # Training configurations.
-  batch_size: int = 8
-  initial_lr: float = 0.001
+  batch_size: int = 16
+  initial_lr: float = 0.005
   momentum: float = 0.9
   lr_decay: float = 0.2
   loss: Literal['many2many', 'many2one'] = 'many2one'

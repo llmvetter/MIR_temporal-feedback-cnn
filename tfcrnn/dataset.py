@@ -52,7 +52,7 @@ class FMADataset(Dataset):
         x = x[0, :]
         x = x.squeeze()
         x = torch.from_numpy(x)
-        x = x / 0.0860
+        #x = x / 0.0860
 
       if len(x) < self.config.input_size:
         # Pad with zeros if audio is shorter than 16000 (1 sec).
