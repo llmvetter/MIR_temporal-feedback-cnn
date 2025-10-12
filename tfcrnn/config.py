@@ -14,7 +14,7 @@ class Config:
   metadata_dir: str = '/content/fma_dataset/fma_metadata/'
   
   # Data configurations.
-  input_seconds: float = 30.0
+  input_seconds: float = 5.0
   sample_rate: int = 44100
   num_classes: int = 8
   crop_milliseconds: int = 10
