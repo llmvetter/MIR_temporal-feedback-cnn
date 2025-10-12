@@ -85,7 +85,7 @@ class FMADataset(Dataset):
         self.paths: list[str] = paths
         self.labels: list[str] = labels
         self.sample_rate = getattr(config, 'sample_rate', 16000)
-        self.input_size = getattr(config, 'input_size', 80000)
+        self.input_size = getattr(config, 'input_size', 1323000)
 
   def __getitem__(self, i: int) -> Tuple[torch.Tensor, int]:
       path = self.paths[i]
