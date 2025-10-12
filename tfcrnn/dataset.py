@@ -41,11 +41,11 @@ class FMADataset(Dataset):
         x = af.read(self.config.input_size)
         if x.size == 0:
             print(f"⚠️ Warning: No audio data read from: {path}. Skipping item {i}.")
-            x = torch.zeros((1, self.config.input_size))
+            x = np.zeros((1, self.config.input_size))
 
         if x.ndim < 2 or x.shape[0] == 0:
             print(f"⚠️ Warning: Unexpected shape {x.shape} for audio data from: {path}. Expected at least 2 dimensions.")
-            x = torch.zeros((1, self.config.input_size))
+            x = np.zeros((1, self.config.input_size))
 
         # select one channel only
         x = x[0, :]
