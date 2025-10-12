@@ -38,7 +38,14 @@ class FMADataset(Dataset):
           f'The configured sampling rate is {self.config.sample_rate}, '
           f'but got {af.samplerate} from: {path}'
         )
-        # check the preprocessing steps here, why divide by 0.086
+        if x.size == 0:
+            print(f"⚠️ Warning: No audio data read from: {path}. Skipping item {i}.")
+            return torch.zeros((1, self.config.input_size)), label # Return a zero-tensor
+
+        if x.ndim < 2 or x.shape[0] == 0:
+            print(f"⚠️ Warning: Unexpected shape {x.shape} for audio data from: {path}. Expected at least 2 dimensions.")
+            return torch.zeros((1, self.config.input_size)), label
+
         x = af.read(self.config.input_size)
         # select one channel only
         x = x[0, :]
