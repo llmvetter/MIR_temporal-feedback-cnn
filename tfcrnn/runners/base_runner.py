@@ -3,7 +3,6 @@ from __future__ import annotations
 import numpy as np
 import os
 import abc
-import wandb
 import torch
 import torch.optim as optim
 import torch.nn.functional as F
@@ -21,7 +20,6 @@ class BaseRunner(abc.ABC):
     checkpoint_path: str = None,
   ):
     self.config = config
-    self.checkpoint_path = checkpoint_path or mkpath(wandb.run.dir, 'checkpoint.pth')
     self.device = torch.device(f'cuda:{config.gpu}') if torch.cuda.is_available() else torch.device('cpu')
     
     if config.skeleton == 'cnn':
@@ -133,23 +131,3 @@ class BaseRunner(abc.ABC):
       return True
     else:
       return False
-  
-  def save_checkpoint(self, **kwargs):
-    torch.save({
-      'config': self.config.as_dict(),
-      'model_state_dict': self.model.state_dict(),
-      'optimizer_state_dict': self.optimizer.state_dict(),
-      **kwargs
-    }, self.checkpoint_path)
-  
-  def load_checkpoint(self):
-    checkpoint = torch.load(self.checkpoint_path)
-    self.model.load_state_dict(checkpoint['model_state_dict'])
-    self.optimizer.load_state_dict(checkpoint['optimizer_state_dict'])
-    self.optimizer.param_groups[0]['lr'] = self.lr
-    return checkpoint
-  
-  def rename_checkpoint(self, score_test):
-    new_path = self.checkpoint_path.replace('.pth', f'_{score_test:.4f}.pth')
-    os.rename(self.checkpoint_path, new_path)
-    return new_path

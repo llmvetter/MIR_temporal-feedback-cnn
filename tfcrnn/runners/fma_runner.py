@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import os
-import wandb
 import torch
 import torch.nn.functional as F
 import pandas as pd
@@ -38,8 +37,6 @@ class FMARunner(BaseRunner):
 
     num_workers = min(32, os.cpu_count())
 
-    if os.environ.get('WANDB_MODE') == 'dryrun':
-      num_workers = 0
     self.loader_train = DataLoader(
       self.dataset_train, config.batch_size,
       num_workers=num_workers, shuffle=True, drop_last=True
@@ -86,12 +83,6 @@ class FMARunner(BaseRunner):
         (f'loss_train', f'{sum_loss / n:.4f}'),
         (f'acc_train', f'{sum_acc / n:.4f}'),
       ]))
-      
-      if self.total_trained_steps % self.config.wandb_log_stepsize == 0:
-        wandb.log({'loss_batch': loss.item(),
-                   'accuracy': acc,
-                   'num_trained_samples': self.total_trained_samples},
-                  step=self.total_trained_steps)
     
     epoch_loss = sum_loss / len(self.dataset_train)
     epoch_acc = sum_acc / len(self.dataset_train)

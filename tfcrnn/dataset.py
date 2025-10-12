@@ -132,7 +132,6 @@ if __name__ == '__main__':
   print('=> Start sanity check for the dataset')
   config = Config()
   config.parse_cli()
-  config.init_wandb()
   config.print()
   
   splits = ['train', 'valid', 'test']
