@@ -10,65 +10,7 @@ from torch.utils.data import Dataset
 from tfcrnn.utils import mkpath
 from tfcrnn.config import Config
 
-CLASSES = ['backward', 'bed', 'bird', 'cat', 'dog', 'down', 'eight', 'five', 'follow', 'forward', 'four', 'go', 'happy',
-           'house', 'learn', 'left', 'marvin', 'nine', 'no', 'off', 'on', 'one', 'right', 'seven', 'sheila', 'six',
-           'stop', 'three', 'tree', 'two', 'up', 'visual', 'wow', 'yes', 'zero']
 
-NAME2IDX = {name: i for i, name in enumerate(CLASSES)}
-
-
-class SpeechCommandsDataset(Dataset):
-  def __init__(
-    self,
-    split: Literal['train', 'valid', 'test'],
-    config: Config,
-  ):
-    self.split = split
-    self.config = config
-    
-    self.paths = load_audio_paths(config.dataset_dir, split)
-  
-  def __getitem__(self, i):
-    path = self.paths[i]
-    label_name = path.split('/')[-2]
-    label = NAME2IDX.get(label_name, '_silence_')
-    
-    # change the dataset loader to load the mp3
-    with ReadableAudioFile(path) as af:
-      assert af.samplerate == self.config.sample_rate, (
-        f'The configured sampling rate is {self.config.sample_rate}, '
-        f'but got {af.samplerate} from: {path}'
-      )
-      # check the preprocessing steps here, why divide by 0.086
-      x = af.read(self.config.input_size)
-      x = x.squeeze()
-      x = torch.from_numpy(x)
-      x = x / 0.0860
-    
-    if len(x) < self.config.input_size:
-      # Pad with zeros if audio is shorter than 16000 (1 sec).
-      pad_size = self.config.input_size - len(x)
-      x = F.pad(x, (pad_size // 2, pad_size // 2 + pad_size % 2), mode='constant', value=0)
-    
-    # Apply random cropping for the training set.
-    if self.split == 'train' and self.config.crop_size > 0:
-      crop_size = self.config.crop_size
-      i = torch.randint(0, crop_size, (1,))
-      x = x[i:i + x.shape[-1] - crop_size]
-      x = F.pad(x, (crop_size // 2, crop_size // 2), mode='constant', value=0)
-    
-    # Add a dimension for channels.
-    x = x.unsqueeze(0)
-    
-    assert x.shape == (1, self.config.input_size), (
-      f'The processed waveform should have a shape of {(1, self.config.input_size)}, '
-      f'but got {x.shape}'
-    )
-    
-    return x, label
-  
-  def __len__(self):
-    return len(self.paths)
 
 
 class FMADataset(Dataset):
