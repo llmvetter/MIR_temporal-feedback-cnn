@@ -28,7 +28,7 @@ class Config:
   se_amp: float = 2 ** -3
   
   # Training configurations.
-  batch_size: int = 64
+  batch_size: int = 32
   initial_lr: float = 0.025
   momentum: float = 0.9
   lr_decay: float = 0.2
