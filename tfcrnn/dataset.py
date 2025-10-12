@@ -53,7 +53,11 @@ class FMADataset(Dataset):
         x = torch.from_numpy(x)
         x = x / 0.0860
 
-      # Add a dimension for channels.
+      if len(x) < self.config.input_size:
+        # Pad with zeros if audio is shorter than 16000 (1 sec).
+        pad_size = self.config.input_size - len(x)
+        x = F.pad(x, (pad_size // 2, pad_size // 2 + pad_size % 2), mode='constant', value=0)
+      
       x = x.unsqueeze(0)
       
       assert x.shape == (1, self.config.input_size), (
@@ -61,11 +65,6 @@ class FMADataset(Dataset):
         f'but got {x.shape}'
       )
 
-      if len(x) < self.config.input_size:
-        # Pad with zeros if audio is shorter than 16000 (1 sec).
-        pad_size = self.config.input_size - len(x)
-        x = F.pad(x, (pad_size // 2, pad_size // 2 + pad_size % 2), mode='constant', value=0)
-        
       return x, label
 
   def __len__(self):
