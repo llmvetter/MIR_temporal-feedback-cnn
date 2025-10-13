@@ -102,10 +102,15 @@ def main():
           all_preds.extend(preds.cpu().numpy())
           all_labels.extend(y.cpu().numpy())
   
+          batch_start = i * runner.config.batch_size
           for j in range(len(y)):
-              file_path = runner.dataset_test.paths[i * runner.config.batch_size + j]
+              file_idx = batch_start + j
+              if file_idx >= len(runner.dataset_test.paths):
+                  break  # prevent overflow
+              file_path = runner.dataset_test.paths[file_idx]
               true_label = y[j].item()
               pred_label = preds[j].item()
+
               if true_label == pred_label:
                   correct_examples.append((file_path, true_label, pred_label))
               else:
