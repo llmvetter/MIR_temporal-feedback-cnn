@@ -90,6 +90,10 @@ def main():
           x = x.to(runner.device)
           y = y.to(runner.device)
           outputs = model(x)
+        
+          if isinstance(outputs, tuple):
+              outputs = outputs[0]
+          
           preds = torch.argmax(outputs, dim=1)
         
           all_preds.extend(preds.cpu().numpy())
