@@ -107,7 +107,27 @@ def main():
   print("\nIncorrect predictions:")
   for path, t, p in incorrect_examples[:5]:
       print(f"  {path.split('/')[-1]} | True: {t}, Pred: {p}")
+  print("\nGenerating confusion matrix...")
 
+  # Compute confusion matrix
+  cm = confusion_matrix(all_labels, all_preds)
+  cm_norm = cm.astype('float') / cm.sum(axis=1)[:, np.newaxis]  # normalize by row
+
+  # Get label names if available
+  if hasattr(runner, 'name2idx'):
+      labels = list(runner.name2idx.keys())
+  else:
+      labels = [f'Class {i}' for i in range(cm.shape[0])]
+
+  # Plot confusion matrix
+  fig, ax = plt.subplots(figsize=(8, 6))
+  disp = ConfusionMatrixDisplay(confusion_matrix=cm_norm, display_labels=labels)
+  disp.plot(cmap='Blues', ax=ax, colorbar=False)
+  plt.title("Normalized Confusion Matrix")
+  plt.xticks(rotation=45, ha='right')
+  plt.tight_layout()
+  plt.savefig("confusion_matrix.png", dpi=150)
+  plt.show()
 
 if __name__ == '__main__':
   main()
