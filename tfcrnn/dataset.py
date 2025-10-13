@@ -51,7 +51,7 @@ class FMADataset(Dataset):
         # select one channel only
         x = x[0, :]
         x = x.squeeze()
-        x = torch.from_numpy(x).float()
+        x = torch.from_numpy(x)
         #x = x / 0.0860
 
       if len(x) < self.config.input_size:
@@ -59,7 +59,8 @@ class FMADataset(Dataset):
         pad_size = self.config.input_size - len(x)
         x = F.pad(x, (pad_size // 2, pad_size // 2 + pad_size % 2), mode='constant', value=0)
       
-      x = x.unsqueeze(0)
+      x = x.unsqueeze(0).float()
+      assert x.dtype == torch.float32, f"x is {x.dtype} (expected float32)"
       
       assert x.shape == (1, self.config.input_size), (
         f'The processed waveform should have a shape of {(1, self.config.input_size)}, '
