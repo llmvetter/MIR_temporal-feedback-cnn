@@ -75,6 +75,39 @@ def main():
       print(f'=> {k:12}: {v:.4f}')
   print('=> Done.')
 
+print("\nAnalyzing test predictions...")
+
+# Get model outputs + filenames
+model = runner.model.eval().to(runner.device)
+
+correct_examples = []
+incorrect_examples = []
+
+with torch.no_grad():
+    for i, (x, y) in enumerate(runner.loader_test):
+        x = x.to(runner.device)
+        y = y.to(runner.device)
+        outputs = model(x)
+        preds = torch.argmax(outputs, dim=1)
+
+        for j in range(len(y)):
+            file_path = runner.dataset_test.paths[i * runner.config.batch_size + j]
+            true_label = y[j].item()
+            pred_label = preds[j].item()
+            if true_label == pred_label:
+                correct_examples.append((file_path, true_label, pred_label))
+            else:
+                incorrect_examples.append((file_path, true_label, pred_label))
+
+# Print a few examples
+print("\nCorrect predictions:")
+for path, t, p in correct_examples[:5]:
+    print(f"  {path.split('/')[-1]} | True: {t}, Pred: {p}")
+
+print("\nIncorrect predictions:")
+for path, t, p in incorrect_examples[:5]:
+    print(f"  {path.split('/')[-1]} | True: {t}, Pred: {p}")
+
 
 if __name__ == '__main__':
   main()
