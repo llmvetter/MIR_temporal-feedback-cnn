@@ -29,16 +29,16 @@ class Config:
   
   # Training configurations.
   batch_size: int = 16
-  initial_lr: float = 0.005
+  initial_lr: float = 0.001
   momentum: float = 0.9
   lr_decay: float = 0.2
   loss: Literal['many2many', 'many2one'] = 'many2one'
   num_max_epochs: int = 20  # TODO num_max_epochs
   num_decay: int = 3
-  dropout: float = 0.1
-  dropout_resse: float = 0.2
-  weight_decay: float = 0.0
-  patience: int = 2
+  dropout: float = 0.3
+  dropout_resse: float = 0.3
+  weight_decay: float = 1e-4
+  patience: int = 3
   gpu: int = 0
   wandb_log_stepsize: int = 100
   
