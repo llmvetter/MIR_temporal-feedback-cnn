@@ -93,6 +93,9 @@ def main():
         
           if isinstance(outputs, tuple):
               outputs = outputs[0]
+
+          if outputs.ndim == 3:
+              outputs = outputs.mean(dim=1)
           
           preds = torch.argmax(outputs, dim=1)
         
