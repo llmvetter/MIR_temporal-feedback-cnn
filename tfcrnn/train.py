@@ -1,6 +1,6 @@
 from tfcrnn.runners import FMARunner
 from tfcrnn.config import Config
-
+import matplotlib.pyplot as plt
 
 def main():
   config = Config()
