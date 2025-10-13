@@ -82,9 +82,8 @@ def main():
   
   # Get model outputs + filenames
   model = runner.model.eval().to(runner.device)
-  
-  correct_examples = []
-  incorrect_examples = []
+  correct_examples, incorrect_examples = [], []
+  all_preds, all_labels = [], []
   
   with torch.no_grad():
       for i, (x, y) in enumerate(runner.loader_test):
@@ -92,6 +91,9 @@ def main():
           y = y.to(runner.device)
           outputs = model(x)
           preds = torch.argmax(outputs, dim=1)
+        
+          all_preds.extend(preds.cpu().numpy())
+          all_labels.extend(y.cpu().numpy())
   
           for j in range(len(y)):
               file_path = runner.dataset_test.paths[i * runner.config.batch_size + j]
