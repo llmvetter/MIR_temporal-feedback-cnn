@@ -30,44 +30,72 @@ class FMADataset(Dataset):
         self.sample_rate = getattr(config, 'sample_rate', 16000)
         self.input_size = getattr(config, 'input_size', 1323000)
 
-  def __getitem__(self, i: int) -> Tuple[torch.Tensor, int]:
-      path = self.paths[i]
-      label = self.labels[i]
+  # def __getitem__(self, i: int) -> Tuple[torch.Tensor, int]:
+  #     path = self.paths[i]
+  #     label = self.labels[i]
 
-      with ReadableAudioFile(path).resampled_to(self.config.sample_rate) as af:
-        assert af.samplerate == self.config.sample_rate, (
-          f'The configured sampling rate is {self.config.sample_rate}, '
-          f'but got {af.samplerate} from: {path}'
-        )
-        x = af.read(self.config.input_size)
-        if x.size == 0:
-            print(f"⚠️ Warning: No audio data read from: {path}. Skipping item {i}.")
-            x = np.zeros((1, self.config.input_size), dtype=np.float32)
+  #     with ReadableAudioFile(path).resampled_to(self.config.sample_rate) as af:
+  #       assert af.samplerate == self.config.sample_rate, (
+  #         f'The configured sampling rate is {self.config.sample_rate}, '
+  #         f'but got {af.samplerate} from: {path}'
+  #       )
+  #       x = af.read(self.config.input_size)
+  #       if x.size == 0:
+  #           print(f"⚠️ Warning: No audio data read from: {path}. Skipping item {i}.")
+  #           x = np.zeros((1, self.config.input_size), dtype=np.float32)
 
-        if x.ndim < 2 or x.shape[0] == 0:
-            print(f"⚠️ Warning: Unexpected shape {x.shape} for audio data from: {path}. Expected at least 2 dimensions.")
-            x = np.zeros((1, self.config.input_size), dtype=np.float32)
+  #       if x.ndim < 2 or x.shape[0] == 0:
+  #           print(f"⚠️ Warning: Unexpected shape {x.shape} for audio data from: {path}. Expected at least 2 dimensions.")
+  #           x = np.zeros((1, self.config.input_size), dtype=np.float32)
 
-        # select one channel only
-        x = x[0, :]
-        x = x.squeeze()
-        x = torch.from_numpy(x)
-        #x = x / 0.0860
+  #       # select one channel only
+  #       x = x[0, :]
+  #       x = x.squeeze()
+  #       x = torch.from_numpy(x)
+  #       #x = x / 0.0860
 
-      if len(x) < self.config.input_size:
-        # Pad with zeros if audio is shorter than 16000 (1 sec).
+  #     if len(x) < self.config.input_size:
+  #       # Pad with zeros if audio is shorter than 16000 (1 sec).
+  #       pad_size = self.config.input_size - len(x)
+  #       x = F.pad(x.float(), (pad_size // 2, pad_size // 2 + pad_size % 2), mode='constant', value=0)
+      
+  #     x = x.unsqueeze(0).float()
+  #     assert x.dtype == torch.float32, f"x is {x.dtype} (expected float32)"
+      
+  #     assert x.shape == (1, self.config.input_size), (
+  #       f'The processed waveform should have a shape of {(1, self.config.input_size)}, '
+  #       f'but got {x.shape}'
+  #     )
+
+  #     return x, label
+  def __getitem__(self, i: int):
+    path = self.paths[i]
+    label = self.labels[i]
+
+    try:
+        with ReadableAudioFile(path).resampled_to(self.config.sample_rate) as af:
+            x = af.read(self.config.input_size)
+    except Exception as e:
+        print(f"⚠️ Failed to read {path}: {e}")
+        return self.__getitem__((i + 1) % len(self.paths))  # skip to next sample
+
+    # If empty or invalid
+    if x.size == 0 or x.ndim < 2:
+        print(f"⚠️ Skipping empty audio {path}")
+        return self.__getitem__((i + 1) % len(self.paths))
+
+    x = x[0, :self.config.input_size].astype(np.float32, copy=False)
+    x = torch.from_numpy(x).float()
+
+    if len(x) < self.config.input_size:
         pad_size = self.config.input_size - len(x)
-        x = F.pad(x.float(), (pad_size // 2, pad_size // 2 + pad_size % 2), mode='constant', value=0)
-      
-      x = x.unsqueeze(0).float()
-      assert x.dtype == torch.float32, f"x is {x.dtype} (expected float32)"
-      
-      assert x.shape == (1, self.config.input_size), (
-        f'The processed waveform should have a shape of {(1, self.config.input_size)}, '
-        f'but got {x.shape}'
-      )
+        x = F.pad(x, (pad_size // 2, pad_size // 2 + pad_size % 2), value=0.0)
 
-      return x, label
+    x = x.unsqueeze(0).contiguous().float()
+
+    assert x.dtype == torch.float32, f"dtype mismatch at {path}: {x.dtype}"
+    return x, label
+
 
   def __len__(self):
       return len(self.paths)
