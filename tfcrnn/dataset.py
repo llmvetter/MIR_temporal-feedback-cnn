@@ -41,11 +41,11 @@ class FMADataset(Dataset):
   #       )
   #       x = af.read(self.config.input_size)
   #       if x.size == 0:
-  #           print(f"⚠️ Warning: No audio data read from: {path}. Skipping item {i}.")
+  #           print(f"Warning: No audio data read from: {path}. Skipping item {i}.")
   #           x = np.zeros((1, self.config.input_size), dtype=np.float32)
 
   #       if x.ndim < 2 or x.shape[0] == 0:
-  #           print(f"⚠️ Warning: Unexpected shape {x.shape} for audio data from: {path}. Expected at least 2 dimensions.")
+  #           print(f"Warning: Unexpected shape {x.shape} for audio data from: {path}. Expected at least 2 dimensions.")
   #           x = np.zeros((1, self.config.input_size), dtype=np.float32)
 
   #       # select one channel only
@@ -76,12 +76,12 @@ class FMADataset(Dataset):
         with ReadableAudioFile(path).resampled_to(self.config.sample_rate) as af:
             x = af.read(self.config.input_size)
     except Exception as e:
-        print(f"⚠️ Failed to read {path}: {e}")
+        print(f"Failed to read {path}: {e}")
         return self.__getitem__((i + 1) % len(self.paths))  # skip to next sample
 
     # If empty or invalid
     if x.size == 0 or x.ndim < 2:
-        print(f"⚠️ Skipping empty audio {path}")
+        print(f"Skipping empty audio {path}")
         return self.__getitem__((i + 1) % len(self.paths))
 
     x = x[0, :self.config.input_size].astype(np.float32, copy=False)
