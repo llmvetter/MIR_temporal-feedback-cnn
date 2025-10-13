@@ -51,7 +51,7 @@ class FMADataset(Dataset):
         # select one channel only
         x = x[0, :]
         x = x.squeeze()
-        x = torch.from_numpy(x)
+        x = torch.from_numpy(x).float()
         #x = x / 0.0860
 
       if len(x) < self.config.input_size:
