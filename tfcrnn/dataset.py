@@ -42,11 +42,11 @@ class FMADataset(Dataset):
         x = af.read(self.config.input_size)
         if x.size == 0:
             print(f"⚠️ Warning: No audio data read from: {path}. Skipping item {i}.")
-            x = np.zeros((1, self.config.input_size))
+            x = np.zeros((1, self.config.input_size), dtype=np.float32)
 
         if x.ndim < 2 or x.shape[0] == 0:
             print(f"⚠️ Warning: Unexpected shape {x.shape} for audio data from: {path}. Expected at least 2 dimensions.")
-            x = np.zeros((1, self.config.input_size))
+            x = np.zeros((1, self.config.input_size), dtype=np.float32)
 
         # select one channel only
         x = x[0, :]
@@ -57,7 +57,7 @@ class FMADataset(Dataset):
       if len(x) < self.config.input_size:
         # Pad with zeros if audio is shorter than 16000 (1 sec).
         pad_size = self.config.input_size - len(x)
-        x = F.pad(x, (pad_size // 2, pad_size // 2 + pad_size % 2), mode='constant', value=0)
+        x = F.pad(x.float(), (pad_size // 2, pad_size // 2 + pad_size % 2), mode='constant', value=0)
       
       x = x.unsqueeze(0).float()
       assert x.dtype == torch.float32, f"x is {x.dtype} (expected float32)"
